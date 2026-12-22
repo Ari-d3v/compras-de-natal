@@ -163,6 +163,44 @@ footer{
   font-size:.78rem;
 }
 .oculto{display:none}
+.rec{
+  background:var(--cartao);
+  border:1px solid var(--borda);
+  border-radius:12px;
+  margin:10px 0;
+  overflow:hidden;
+}
+.rec summary{
+  list-style:none;
+  cursor:pointer;
+  padding:13px 14px;
+  font-weight:600;
+  color:var(--verde);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  user-select:none;
+}
+.rec summary::-webkit-details-marker{display:none}
+.rec summary::before{
+  content:"";
+  width:0;height:0;
+  border-left:7px solid var(--dourado);
+  border-top:5px solid transparent;
+  border-bottom:5px solid transparent;
+  transition:transform .2s;
+  flex:0 0 7px;
+}
+.rec[open] summary::before{transform:rotate(90deg)}
+.rec[open] summary{border-bottom:1px solid var(--borda)}
+.rec .corpo{padding:12px 14px 14px}
+.rec h4{margin:14px 0 6px;font-size:.8rem;text-transform:uppercase;letter-spacing:.8px;color:var(--dourado)}
+.rec h4:first-child{margin-top:0}
+.rec ul,.rec ol{margin:0;padding-left:20px}
+.rec li{margin:5px 0}
+.rec .dica{background:#10201a;border-left:3px solid var(--verde);padding:8px 10px;border-radius:0 8px 8px 0;font-size:.9rem;margin-top:10px}
+.rec .ficha{font-size:.92rem;color:var(--texto)}
+.rec .ficha span{display:block;margin:2px 0}
 </style>
 </head>
 <body>
@@ -182,6 +220,10 @@ footer{
   <div class="prog" id="progresso"></div>
   <button id="limpar" type="button">Limpar</button>
 </div>
+
+<h2>Receitas completas</h2>
+<p style="color:var(--apagado);font-size:.85rem;margin:0 0 4px">Toque no nome do prato para abrir a receita, com tempo, temperatura e passo a passo.</p>
+<section id="receitas"></section>
 
 <footer>Feito para a ceia de Natal &middot; lista salva no aparelho</footer>
 
@@ -409,6 +451,127 @@ document.getElementById("limpar").addEventListener("click", function(){
 });
 
 atualizar();
+
+// receitas completas, em colapso no fim da página
+const receitas = [
+  {
+    tempo: "3 a 4 horas (fora a marinada)",
+    forno: "200 °C nos primeiros 20 minutos, depois 180 °C",
+    passos: [
+      "Descongelar a ave na geladeira de 24 a 48 horas. Retirar o pacote de vísceras de dentro, lavar bem por dentro e por fora e secar com papel-toalha (quanto mais seca, melhor a pele).",
+      "Manteiga de ervas: misturar 200 g de manteiga amolecida com o alho amassado, as ervas picadas, sal e pimenta.",
+      "Soltar a pele do peito com os dedos e espalhar metade da manteiga por baixo da pele, a outra metade por fora. Temperar com sal e pimenta por dentro e por fora. Colocar os limões cortados ao meio e as cebolas dentro da cavidade.",
+      "Deixar tomar gosto na geladeira de 1 a 2 horas (se der, de um dia para o outro).",
+      "Forno pré-aquecido a 200 °C. Colocar a ave numa assadeira com grade, peito para cima, e jogar 1 xícara de vinho branco no fundo. Cobrir com papel-alumínio e assar 20 minutos a 200 °C, depois baixar para 180 °C.",
+      "Continuar por cerca de 1 hora por quilo: para 4 kg, de 2 horas e meia a 3 horas no total. Regar a cada 30 minutos com o caldo da assadeira.",
+      "Nos últimos 30 minutos, tirar o papel-alumínio e deixar dourar.",
+      "Ponto certo: temperatura no peito de 75 a 80 °C e na coxa de 85 °C; o caldo deve sair claro.",
+      "Deixar descansar 20 minutos antes de cortar. Molho: coar o caldo da assadeira, ferver e engrossar com 1 colher de amido de milho mexida em água; ajustar o sal e juntar 1 colher de manteiga."
+    ],
+    dica: "Se a pele começar a queimar, cubra de novo com papel-alumínio. Um termômetro de espeto resolve a dúvida do ponto."
+  },
+  {
+    tempo: "4 a 5 horas (fora a marinada de um dia)",
+    forno: "160 °C coberto, 200 °C nos últimos 40 minutos",
+    passos: [
+      "Furar o pernil com a ponta da faca e espetar os dentes de alho.",
+      "Temperar na véspera: esfregar sal grosso e pimenta por todo o pernil, juntar o suco de 1 laranja e dos limões, as cebolas em rodelas, o louro e a cerveja escura. Cobrir com plástico filme e deixar na geladeira de 12 a 24 horas, virando uma vez.",
+      "Retirar da geladeira 1 hora antes de assar.",
+      "Forno a 160 °C. Colocar o pernil numa assadeira, com a marinada no fundo, e cobrir com papel-alumínio.",
+      "Assar por 4 a 5 horas, cerca de 1 hora e 20 minutos por quilo. Regar a cada 40 minutos com o caldo da assadeira.",
+      "Nos últimos 40 minutos, tirar o alumínio, pincelar com o açúcar mascavo misturado com a manteiga derretida e subir o forno para 200 °C para caramelizar.",
+      "Ponto certo: temperatura interna de 85 a 90 °C e a carne soltando do osso.",
+      "Descansar de 15 a 20 minutos antes de cortar, ou desfiar e devolver ao molho da assadeira."
+    ],
+    dica: "O pernil pode ser assado na véspera e reaquecido a 160 °C por 30 minutos, coberto com alumínio."
+  },
+  {
+    tempo: "40 minutos",
+    forno: "Fogão, fogo médio e depois fogo baixo",
+    passos: [
+      "Lavar os 500 g de arroz e escorrer. Refogar meia cebola picada em 3 colheres de manteiga ou azeite até ficar macia.",
+      "Juntar o arroz, mexer por 1 minuto, temperar com sal, cobrir com água (2 xícaras de água para cada xícara de arroz) e cozinhar tampado, em fogo baixo, por 15 a 18 minutos, até a água secar. Soltar com garfo.",
+      "À parte, refogar a cenoura em cubinhos por 3 a 4 minutos em 1 colher de manteiga; os pimentões podem entrar junto.",
+      "Hidratar a uva-passa em água morna por 10 minutos e escorrer (opcional). Picar o damasco e as castanhas.",
+      "Misturar ao arroz já solto: cenoura, pimentões, damasco, uva-passa, castanha, ervilha escorrida e cheiro-verde.",
+      "Corrigir o sal e servir morno."
+    ],
+    dica: "Não mexa no arroz enquanto cozinha, para ele ficar solto."
+  },
+  {
+    tempo: "30 minutos + 2 horas de geladeira",
+    forno: "Não vai ao fogo, se o frango defumado já estiver pronto",
+    passos: [
+      "Desfiar o peito de frango defumado. Se estiver cru, cozinhar de 20 a 25 minutos em água com sal e cebola antes; se já vem pronto, só desfiar.",
+      "Ralar as 2 cenouras no ralo grosso. Escorrer o milho e a ervilha. Picar a azeitona e o cheiro-verde.",
+      "Molho: misturar o pote de maionese com a mostarda, o suco de 1 limão, sal e pimenta.",
+      "Juntar tudo numa tigela: frango, cenoura, milho, ervilha, azeitona, uva-passa e o molho; misturar bem.",
+      "Levar à geladeira por pelo menos 2 horas, de preferência de um dia para o outro.",
+      "Na hora de servir, colocar a batata palha por cima, para não amolecer."
+    ],
+    dica: "Reserve um pouco do cheiro-verde para jogar por cima na hora de servir."
+  },
+  {
+    tempo: "30 minutos de fogão + 4 a 6 horas de geladeira",
+    forno: "Fogão, fogo médio, mexendo sempre",
+    passos: [
+      "Numa panela, misturar 1 litro de leite, 2 caixas de leite condensado, o chocolate em pó, as 6 gemas peneiradas e o amido de milho dissolvido num pouco do leite.",
+      "Levar ao fogo médio, mexendo sem parar, até engrossar: cerca de 5 a 8 minutos depois que começar a borbulhar. Desligar.",
+      "Fora do fogo, juntar a manteiga e 1 caixa de creme de leite e mexer até ficar liso. Deixar esfriar.",
+      "Montagem: numa travessa, forrar o fundo com fatias de panetone embebidas em leite (ou em conhaque ou rum misturado com leite), cobrir com uma camada de creme; repetir e terminar com creme.",
+      "Cobertura: bater a outra caixa de creme de leite bem gelada com 2 colheres de açúcar até dar ponto, espalhar por cima e finalizar com as raspas ou o granulado de chocolate.",
+      "Gelar por no mínimo 4 horas, de preferência de um dia para o outro."
+    ],
+    dica: "Mexer o creme sempre no mesmo sentido e nunca deixar ferver forte, para não talhar. Gema crua: use ovos frescos e guarde os ovos na geladeira."
+  }
+];
+
+const secReceitas = document.getElementById("receitas");
+receitas.forEach(function(r, i){
+  const p = pratos[i];
+  const d = document.createElement("details");
+  d.className = "rec";
+  const s = document.createElement("summary");
+  s.textContent = p.icone + " " + p.nome;
+  d.appendChild(s);
+  const corpo = document.createElement("div");
+  corpo.className = "corpo";
+
+  const ficha = document.createElement("div");
+  ficha.className = "ficha";
+  ficha.innerHTML = "<span><b>Tempo:</b> " + r.tempo + "</span><span><b>Fogo ou forno:</b> " + r.forno + "</span>";
+  corpo.appendChild(ficha);
+
+  const hIng = document.createElement("h4");
+  hIng.textContent = "Ingredientes";
+  corpo.appendChild(hIng);
+  const ul = document.createElement("ul");
+  p.itens.forEach(function(it){
+    const li = document.createElement("li");
+    li.textContent = it[0] + ": " + it[1];
+    ul.appendChild(li);
+  });
+  corpo.appendChild(ul);
+
+  const hModo = document.createElement("h4");
+  hModo.textContent = "Modo de fazer";
+  corpo.appendChild(hModo);
+  const ol = document.createElement("ol");
+  r.passos.forEach(function(ps){
+    const li = document.createElement("li");
+    li.textContent = ps;
+    ol.appendChild(li);
+  });
+  corpo.appendChild(ol);
+
+  const dica = document.createElement("div");
+  dica.className = "dica";
+  dica.textContent = "Dica: " + r.dica;
+  corpo.appendChild(dica);
+
+  d.appendChild(corpo);
+  secReceitas.appendChild(d);
+});
 </script>
 </body>
 </html>
