@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1a12">
+<title>Compras de Natal</title>
+<style>
+:root{
+  --fundo:#0f1a12;
+  --cartao:#15241a;
+  --borda:#22392a;
+  --texto:#eaf3ec;
+  --apagado:#93a99a;
+  --verde:#3ddc84;
+  --vermelho:#e4572e;
+  --dourado:#f2c14e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--fundo);
+  color:var(--texto);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:16px;
+  line-height:1.35;
+  padding:14px 12px 40px;
+  -webkit-tap-highlight-color:transparent;
+}
+header{text-align:center;padding:6px 0 14px}
+header h1{
+  margin:0;
+  font-size:1.55rem;
+  letter-spacing:.3px;
+  color:var(--dourado);
+}
+header p{margin:6px 0 0;color:var(--apagado);font-size:.9rem}
+h2{
+  font-size:1.15rem;
+  margin:26px 0 10px;
+  padding-bottom:6px;
+  border-bottom:1px solid var(--borda);
+  color:var(--dourado);
+}
+h2 .cont{float:right;color:var(--apagado);font-weight:400;font-size:.85rem}
+.prato{
+  background:var(--cartao);
+  border:1px solid var(--borda);
+  border-radius:12px;
+  padding:12px 14px;
+  margin:10px 0;
+}
+.prato h3{
+  margin:0 0 8px;
+  font-size:1.02rem;
+  color:var(--verde);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.prato .icone{font-size:1.1rem}
+.prato ul{margin:0;padding-left:20px}
+.prato li{margin:4px 0;color:var(--texto)}
+.prato li .q{color:var(--apagado)}
+
+.setor{
+  margin:16px 0 0;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.9px;
+  color:var(--dourado);
+  border-bottom:1px dashed var(--borda);
+  padding-bottom:4px;
+}
+.item{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  background:var(--cartao);
+  border:1px solid var(--borda);
+  border-radius:11px;
+  padding:12px;
+  margin:8px 0;
+  cursor:pointer;
+  user-select:none;
+  transition:background .15s,border-color .15s;
+}
+.item:active{background:#1c2e22}
+.item input{
+  position:absolute;
+  opacity:0;
+  pointer-events:none;
+}
+.caixa{
+  flex:0 0 26px;
+  width:26px;
+  height:26px;
+  border-radius:7px;
+  border:2px solid var(--verde);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-top:1px;
+  transition:background .15s;
+}
+.caixa::after{
+  content:"";
+  width:12px;
+  height:7px;
+  border-left:3px solid #08130c;
+  border-bottom:3px solid #08130c;
+  transform:rotate(-45deg) translate(1px,-2px) scale(0);
+  transition:transform .15s;
+}
+.item input:checked + .caixa{background:var(--verde)}
+.item input:checked + .caixa::after{transform:rotate(-45deg) translate(1px,-2px) scale(1)}
+.texto{flex:1;min-width:0}
+.nome{font-weight:600;font-size:1rem;display:block}
+.qtd{color:var(--apagado);font-size:.9rem}
+.usos{
+  display:block;
+  margin-top:3px;
+  color:var(--apagado);
+  font-size:.76rem;
+  opacity:.85;
+}
+.item.feito{
+  border-color:#1f4d32;
+  background:#10201a;
+}
+.item.feito .nome{text-decoration:line-through;color:var(--apagado)}
+.item.feito .qtd{text-decoration:line-through}
+
+.barra{
+  position:sticky;
+  bottom:10px;
+  margin-top:18px;
+  background:#12231a;
+  border:1px solid var(--verde);
+  border-radius:14px;
+  padding:10px 14px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  box-shadow:0 6px 20px rgba(0,0,0,.4);
+}
+.barra .prog{flex:1;font-size:.92rem}
+.barra .prog b{color:var(--verde)}
+.barra button{
+  background:transparent;
+  color:var(--apagado);
+  border:1px solid var(--borda);
+  border-radius:9px;
+  padding:8px 12px;
+  font-size:.85rem;
+  cursor:pointer;
+}
+.barra button:active{background:#1c2e22}
+footer{
+  margin-top:22px;
+  text-align:center;
+  color:var(--apagado);
+  font-size:.78rem;
+}
+.oculto{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Compras de Natal</h1>
+  <p>Ceia para 5 a 8 pessoas &middot; 5 pratos</p>
+</header>
+
+<h2>O que vai em cada prato</h2>
+<section id="pratos"></section>
+
+<h2>Lista de compras <span class="cont" id="contador"></span></h2>
+<p style="color:var(--apagado);font-size:.85rem;margin:0 0 4px">Toque no item para marcar como comprado. A marcação fica salva neste celular.</p>
+<section id="compras"></section>
+
+<div class="barra">
+  <div class="prog" id="progresso"></div>
+  <button id="limpar" type="button">Limpar</button>
+</div>
+
+<footer>Feito para a ceia de Natal &middot; lista salva no aparelho</footer>
+
+<script>
+const pratos = [
+  {
+    nome: "Chester ou Peru na Manteiga de Ervas",
+    icone: "\u{1F356}",
+    itens: [
+      ["Ave natalina (chester ou peru)", "3 a 4 kg"],
+      ["Manteiga", "200 g"],
+      ["Alho", "1 cabeça"],
+      ["Limão", "2 unidades"],
+      ["Tomilho, alecrim e sálvia", "1 maço de cada, ou secos"],
+      ["Sal e pimenta-do-reino", "a gosto"],
+      ["Cebola", "2 unidades"],
+      ["Vinho branco seco", "1 garrafa"]
+    ]
+  },
+  {
+    nome: "Pernil Assado Lentamente",
+    icone: "\u{1F969}",
+    itens: [
+      ["Pernil de porco com osso", "3 kg"],
+      ["Alho", "1 cabeça"],
+      ["Laranja", "2 unidades"],
+      ["Limão", "1 unidade"],
+      ["Cebola", "2 unidades"],
+      ["Louro", "3 folhas"],
+      ["Sal grosso e pimenta-do-reino", "a gosto"],
+      ["Cerveja escura", "1 lata"],
+      ["Manteiga", "100 g"],
+      ["Açúcar mascavo ou mel", "2 colheres"]
+    ]
+  },
+  {
+    nome: "Arroz à Grega ou Natalino",
+    icone: "\u{1F35A}",
+    itens: [
+      ["Arroz", "500 g"],
+      ["Uva-passa", "100 g"],
+      ["Damasco seco", "100 g"],
+      ["Castanha de caju ou nozes", "100 g"],
+      ["Cenoura", "2 unidades"],
+      ["Pimentão vermelho", "1 unidade"],
+      ["Pimentão verde", "1 unidade"],
+      ["Ervilha em lata", "1 lata"],
+      ["Cheiro-verde", "1 maço"],
+      ["Manteiga ou azeite", "100 g"]
+    ]
+  },
+  {
+    nome: "Salpicão de Frango Defumado",
+    icone: "\u{1F957}",
+    itens: [
+      ["Peito de frango defumado", "1,2 a 1,5 kg"],
+      ["Maionese", "1 pote de 500 g"],
+      ["Mostarda", "1 unidade"],
+      ["Cenoura ralada", "2 unidades"],
+      ["Milho verde em lata", "1 lata"],
+      ["Ervilha em lata", "1 lata"],
+      ["Batata palha", "200 g"],
+      ["Azeitona", "1 vidro"],
+      ["Uva-passa", "100 g"],
+      ["Cheiro-verde", "1 maço"],
+      ["Limão", "1 unidade"],
+      ["Sal e pimenta-do-reino", "a gosto"]
+    ]
+  },
+  {
+    nome: "Pavê de Panetone ou Chocotone",
+    icone: "\u{1F370}",
+    itens: [
+      ["Panetone ou chocotone", "1 grande, 750 g"],
+      ["Leite condensado", "2 caixas"],
+      ["Creme de leite", "2 caixas"],
+      ["Leite", "1 litro"],
+      ["Ovos", "6 unidades"],
+      ["Chocolate em pó ou meio amargo", "300 g"],
+      ["Amido de milho", "1 pacote"],
+      ["Manteiga", "100 g"],
+      ["Raspas ou granulado de chocolate", "100 g"],
+      ["Conhaque ou rum", "opcional"]
+    ]
+  }
+];
+
+const compras = [
+  {setor:"Carnes e açougue", id:"ave", nome:"Ave natalina (chester ou peru)", qtd:"3 a 4 kg", usos:"Chester/Peru"},
+  {setor:"Carnes e açougue", id:"pernil", nome:"Pernil de porco com osso", qtd:"3 kg", usos:"Pernil"},
+  {setor:"Carnes e açougue", id:"frango-defumado", nome:"Peito de frango defumado", qtd:"1,2 a 1,5 kg", usos:"Salpicão"},
+
+  {setor:"Hortifruti", id:"alho", nome:"Alho", qtd:"2 cabeças", usos:"Ave e pernil"},
+  {setor:"Hortifruti", id:"cebola", nome:"Cebola", qtd:"4 unidades", usos:"Ave e pernil"},
+  {setor:"Hortifruti", id:"limao", nome:"Limão", qtd:"4 unidades", usos:"Ave, pernil e salpicão"},
+  {setor:"Hortifruti", id:"laranja", nome:"Laranja", qtd:"2 unidades", usos:"Pernil"},
+  {setor:"Hortifruti", id:"cenoura", nome:"Cenoura", qtd:"4 unidades", usos:"Arroz e salpicão"},
+  {setor:"Hortifruti", id:"pimentao-vermelho", nome:"Pimentão vermelho", qtd:"1 unidade", usos:"Arroz"},
+  {setor:"Hortifruti", id:"pimentao-verde", nome:"Pimentão verde", qtd:"1 unidade", usos:"Arroz"},
+  {setor:"Hortifruti", id:"cheiro-verde", nome:"Cheiro-verde", qtd:"2 maços", usos:"Arroz e salpicão"},
+  {setor:"Hortifruti", id:"ervas", nome:"Tomilho, alecrim e sálvia", qtd:"1 maço de cada, ou secos", usos:"Ave"},
+  {setor:"Hortifruti", id:"louro", nome:"Louro", qtd:"3 folhas", usos:"Pernil"},
+
+  {setor:"Laticínios e ovos", id:"manteiga", nome:"Manteiga", qtd:"500 g", usos:"Ave, pernil, arroz e pavê"},
+  {setor:"Laticínios e ovos", id:"leite-condensado", nome:"Leite condensado", qtd:"2 caixas", usos:"Pavê"},
+  {setor:"Laticínios e ovos", id:"creme-de-leite", nome:"Creme de leite", qtd:"2 caixas", usos:"Pavê"},
+  {setor:"Laticínios e ovos", id:"leite", nome:"Leite", qtd:"1 litro", usos:"Pavê"},
+  {setor:"Laticínios e ovos", id:"ovos", nome:"Ovos", qtd:"6 unidades", usos:"Pavê"},
+
+  {setor:"Mercearia", id:"arroz", nome:"Arroz", qtd:"500 g", usos:"Arroz à grega"},
+  {setor:"Mercearia", id:"uva-passa", nome:"Uva-passa", qtd:"200 g", usos:"Arroz e salpicão"},
+  {setor:"Mercearia", id:"damasco", nome:"Damasco seco", qtd:"100 g", usos:"Arroz"},
+  {setor:"Mercearia", id:"castanha", nome:"Castanha de caju ou nozes", qtd:"100 g", usos:"Arroz"},
+  {setor:"Mercearia", id:"ervilha", nome:"Ervilha em lata", qtd:"2 latas", usos:"Arroz e salpicão"},
+  {setor:"Mercearia", id:"milho", nome:"Milho verde em lata", qtd:"1 lata", usos:"Salpicão"},
+  {setor:"Mercearia", id:"azeitona", nome:"Azeitona", qtd:"1 vidro", usos:"Salpicão"},
+  {setor:"Mercearia", id:"maionese", nome:"Maionese", qtd:"1 pote de 500 g", usos:"Salpicão"},
+  {setor:"Mercearia", id:"mostarda", nome:"Mostarda", qtd:"1 unidade", usos:"Salpicão"},
+  {setor:"Mercearia", id:"batata-palha", nome:"Batata palha", qtd:"200 g", usos:"Salpicão"},
+  {setor:"Mercearia", id:"chocolate", nome:"Chocolate em pó ou meio amargo", qtd:"300 g", usos:"Pavê"},
+  {setor:"Mercearia", id:"amido", nome:"Amido de milho", qtd:"1 pacote", usos:"Pavê"},
+  {setor:"Mercearia", id:"granulado", nome:"Raspas ou granulado de chocolate", qtd:"100 g", usos:"Pavê"},
+  {setor:"Mercearia", id:"azeite", nome:"Azeite", qtd:"1 frasco", usos:"Arroz (se não usar manteiga)"},
+  {setor:"Mercearia", id:"sal", nome:"Sal, sal grosso e pimenta-do-reino", qtd:"o que faltar em casa", usos:"Todos os salgados"},
+  {setor:"Mercearia", id:"acucar", nome:"Açúcar mascavo ou mel", qtd:"2 colheres", usos:"Pernil"},
+
+  {setor:"Padaria", id:"panetone", nome:"Panetone ou chocotone", qtd:"1 grande, 750 g", usos:"Pavê"},
+
+  {setor:"Bebidas", id:"vinho", nome:"Vinho branco seco", qtd:"1 garrafa", usos:"Ave"},
+  {setor:"Bebidas", id:"cerveja", nome:"Cerveja escura", qtd:"1 lata", usos:"Pernil"},
+  {setor:"Bebidas", id:"conhaque", nome:"Conhaque ou rum", qtd:"opcional", usos:"Pavê"}
+];
+
+const CHAVE = "compras-natal-2026";
+let marcados = {};
+try { marcados = JSON.parse(localStorage.getItem(CHAVE) || "{}"); } catch(e) { marcados = {}; }
+
+function salvar(){
+  try { localStorage.setItem(CHAVE, JSON.stringify(marcados)); } catch(e) {}
+}
+
+// topo: um cartão por prato
+const secPratos = document.getElementById("pratos");
+pratos.forEach(function(p){
+  const div = document.createElement("div");
+  div.className = "prato";
+  const h = document.createElement("h3");
+  h.innerHTML = '<span class="icone">' + p.icone + '</span> ' + p.nome;
+  div.appendChild(h);
+  const ul = document.createElement("ul");
+  p.itens.forEach(function(it){
+    const li = document.createElement("li");
+    li.innerHTML = '<span class="q">' + it[0] + '</span> — ' + it[1];
+    ul.appendChild(li);
+  });
+  div.appendChild(ul);
+  secPratos.appendChild(div);
+});
+
+// embaixo: lista consolidada com check
+const secCompras = document.getElementById("compras");
+let setorAtual = "";
+const caixas = {};
+
+compras.forEach(function(c){
+  if (c.setor !== setorAtual){
+    setorAtual = c.setor;
+    const h = document.createElement("div");
+    h.className = "setor";
+    h.textContent = c.setor;
+    secCompras.appendChild(h);
+  }
+  const label = document.createElement("label");
+  label.className = "item";
+  label.dataset.id = c.id;
+
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.checked = !!marcados[c.id];
+  input.addEventListener("change", function(){
+    if (input.checked) marcados[c.id] = true;
+    else delete marcados[c.id];
+    atualizar();
+  });
+
+  const caixa = document.createElement("span");
+  caixa.className = "caixa";
+
+  const texto = document.createElement("span");
+  texto.className = "texto";
+  texto.innerHTML =
+    '<span class="nome">' + c.nome + '</span>' +
+    '<span class="qtd">' + c.qtd + '</span>' +
+    '<span class="usos">Para: ' + c.usos + '</span>';
+
+  label.appendChild(input);
+  label.appendChild(caixa);
+  label.appendChild(texto);
+  secCompras.appendChild(label);
+
+  caixas[c.id] = { input: input, label: label };
+});
+
+function atualizar(){
+  let feitos = 0;
+  compras.forEach(function(c){
+    const r = caixas[c.id];
+    r.label.classList.toggle("feito", r.input.checked);
+    if (r.input.checked) feitos++;
+  });
+  const total = compras.length;
+  document.getElementById("progresso").innerHTML =
+    '<b>' + feitos + '</b> de ' + total + ' itens comprados';
+  document.getElementById("contador").textContent = feitos + "/" + total;
+  salvar();
+}
+
+document.getElementById("limpar").addEventListener("click", function(){
+  if (!confirm("Apagar todas as marcações?")) return;
+  marcados = {};
+  compras.forEach(function(c){
+    caixas[c.id].input.checked = false;
+  });
+  atualizar();
+});
+
+atualizar();
+</script>
+</body>
+</html>
