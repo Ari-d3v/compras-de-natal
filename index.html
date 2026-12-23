@@ -201,6 +201,36 @@ footer{
 .rec .dica{background:#10201a;border-left:3px solid var(--verde);padding:8px 10px;border-radius:0 8px 8px 0;font-size:.9rem;margin-top:10px}
 .rec .ficha{font-size:.92rem;color:var(--texto)}
 .rec .ficha span{display:block;margin:2px 0}
+.busca{
+  position:sticky;
+  top:0;
+  z-index:5;
+  background:var(--fundo);
+  padding:8px 0 10px;
+}
+.busca input[type="search"]{
+  width:100%;
+  background:var(--cartao);
+  color:var(--texto);
+  border:1px solid var(--borda);
+  border-radius:11px;
+  padding:12px 14px;
+  font-size:1rem;
+  outline:none;
+}
+.busca input[type="search"]:focus{border-color:var(--verde)}
+.busca .filtro{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:8px;
+  color:var(--apagado);
+  font-size:.88rem;
+  cursor:pointer;
+  user-select:none;
+}
+.busca .filtro input{width:18px;height:18px;accent-color:var(--verde)}
+.aviso-busca{color:var(--dourado);font-size:.85rem;margin:2px 0 4px;min-height:1.1em}
 </style>
 </head>
 <body>
@@ -213,7 +243,12 @@ footer{
 <section id="pratos"></section>
 
 <h2>Lista de compras <span class="cont" id="contador"></span></h2>
+<div class="busca">
+  <input id="busca" type="search" placeholder="Buscar item... ex: uva, manteiga" autocomplete="off">
+  <label class="filtro"><input type="checkbox" id="sofalta"> Mostrar só o que falta comprar</label>
+</div>
 <p style="color:var(--apagado);font-size:.85rem;margin:0 0 4px">Toque no item para marcar como comprado. A marcação fica salva neste celular.</p>
+<div class="aviso-busca" id="avisoBusca"></div>
 <section id="compras"></section>
 
 <div class="barra">
@@ -387,6 +422,11 @@ pratos.forEach(function(p){
 const secCompras = document.getElementById("compras");
 let setorAtual = "";
 const caixas = {};
+const grupos = [];
+
+function normalizar(s){
+  return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
 
 compras.forEach(function(c){
   if (c.setor !== setorAtual){
@@ -395,10 +435,12 @@ compras.forEach(function(c){
     h.className = "setor";
     h.textContent = c.setor;
     secCompras.appendChild(h);
+    grupos.push({ header: h, labels: [] });
   }
   const label = document.createElement("label");
   label.className = "item";
   label.dataset.id = c.id;
+  label.dataset.busca = normalizar(c.nome + " " + c.qtd + " " + c.usos + " " + c.setor);
 
   const input = document.createElement("input");
   input.type = "checkbox";
@@ -425,7 +467,37 @@ compras.forEach(function(c){
   secCompras.appendChild(label);
 
   caixas[c.id] = { input: input, label: label };
+  grupos[grupos.length - 1].labels.push(label);
 });
+
+const buscaEl = document.getElementById("busca");
+const soFaltaEl = document.getElementById("sofalta");
+const avisoEl = document.getElementById("avisoBusca");
+
+function filtrar(){
+  const q = normalizar(buscaEl.value.trim());
+  const soFalta = soFaltaEl.checked;
+  let visiveis = 0;
+  grupos.forEach(function(g){
+    let noGrupo = 0;
+    g.labels.forEach(function(l){
+      const feito = caixas[l.dataset.id].input.checked;
+      const esconder = (q && l.dataset.busca.indexOf(q) === -1) || (soFalta && feito);
+      l.classList.toggle("oculto", !!esconder);
+      if (!esconder) noGrupo++;
+    });
+    g.header.classList.toggle("oculto", noGrupo === 0);
+    visiveis += noGrupo;
+  });
+  if (q || soFalta){
+    avisoEl.textContent = visiveis === 1 ? "1 item encontrado" : visiveis + " itens encontrados";
+  } else {
+    avisoEl.textContent = "";
+  }
+}
+
+buscaEl.addEventListener("input", filtrar);
+soFaltaEl.addEventListener("change", filtrar);
 
 function atualizar(){
   let feitos = 0;
@@ -439,6 +511,7 @@ function atualizar(){
     '<b>' + feitos + '</b> de ' + total + ' itens comprados';
   document.getElementById("contador").textContent = feitos + "/" + total;
   salvar();
+  filtrar();
 }
 
 document.getElementById("limpar").addEventListener("click", function(){
